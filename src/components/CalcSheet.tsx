@@ -81,7 +81,7 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
             <Field label="Wall height"><div className="flex gap-2"><Input type="number" min="0" value={inputs.roomHeight} onChange={numeric('roomHeight')} /><Select aria-label="Wall height unit" value={inputs.heightUnit} onChange={(event) => setDimensionUnit('heightUnit', event.target.value as typeof inputs.heightUnit)} className="w-24 shrink-0 px-3"><option value="ft">ft</option><option value="in">inch</option><option value="m">meter</option></Select></div></Field>
             <Field label="Number of walls"><Input type="number" min="1" value={inputs.wallCount} onChange={numeric('wallCount')} /></Field>
           </div>
-          <p className="text-xs leading-5 text-zinc-500">You can enter width in ft and height in meter, for example. StudioCalc converts both internally before calculating the area.</p>
+          <p className="text-xs leading-5 text-zinc-500">You can enter width in ft and height in meter, for example. Materia converts both internally before calculating the area.</p>
         </section>
 
         <section className="grid gap-4 rounded-[1.5rem] border border-line bg-white p-4 sm:p-5">

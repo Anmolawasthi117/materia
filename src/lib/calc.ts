@@ -24,7 +24,7 @@ export function toSquareFeet(areaSqM: number): number {
   return Math.max(0, areaSqM) * SQUARE_FEET_PER_SQUARE_METER;
 }
 
-/** Calculate panel quantity and the complete quotation using the StudioCalc core formula. */
+/** Calculate material quantity and the complete quotation using Materia's core formula. */
 export function calculateQuote(material: Material, inputs: CalcInputs): QuoteResult {
   const roomLengthMm = Math.max(0, toMillimeters(inputs.roomLength, inputs.widthUnit));
   const roomHeightMm = Math.max(0, toMillimeters(inputs.roomHeight, inputs.heightUnit));

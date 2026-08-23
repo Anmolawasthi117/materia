@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { studioCalcDb } from '../db';
+import { materiaDb } from '../db';
 import type { CalcInputs, DimensionUnit, QuoteResult, QuoteSession } from '../types';
 
 interface CalcState extends CalcInputs {
@@ -36,7 +36,7 @@ export const useCalcStore = create<CalcState>((set, get) => ({
   setDimensionUnit: (field, unit) => set({ [field]: unit } as Partial<CalcState>),
   setNumericField: (field, value) => set({ [field]: Number.isFinite(value) ? value : 0 } as Partial<CalcState>),
   loadSessions: async () => {
-    const sessions = await studioCalcDb.sessions.orderBy('updatedAt').reverse().toArray();
+    const sessions = await materiaDb.sessions.orderBy('updatedAt').reverse().toArray();
     set({ sessions });
   },
 
@@ -60,7 +60,7 @@ export const useCalcStore = create<CalcState>((set, get) => ({
       createdAt: now,
       updatedAt: now,
     };
-    await studioCalcDb.sessions.put(session);
+    await materiaDb.sessions.put(session);
     set((current) => ({ sessions: [session, ...current.sessions], isSaving: false }));
   },
 }));

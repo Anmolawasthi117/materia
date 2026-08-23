@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studiocalc-shell-v1';
+const CACHE_NAME = 'materia-shell-v2';
 const ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/maskable-icon.svg'];
 
 self.addEventListener('install', (event) => {

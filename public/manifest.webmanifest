@@ -1,6 +1,6 @@
 {
-  "name": "StudioCalc",
-  "short_name": "StudioCalc",
+  "name": "Materia",
+  "short_name": "Materia",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

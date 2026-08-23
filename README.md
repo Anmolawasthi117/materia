@@ -1,6 +1,6 @@
-# StudioCalc
+# Materia
 
-StudioCalc is a mobile-first Progressive Web App for interior designers who need to maintain a material library and produce fast panel quotations while working on site.
+Materia is a mobile-first Progressive Web App for interior designers who need to maintain a material library and produce fast panel and tile quotations while working on site.
 
 The application is intentionally offline-first. Materials, compressed swatch images, and saved quotation sessions are stored in the browser with IndexedDB through Dexie.js. No account or backend is required for the core workflow.
 
@@ -117,7 +117,7 @@ public/
 
 ### Dexie tables
 
-The database is named `studiocalc-db` and contains:
+The database currently remains named `studiocalc-db` internally to preserve existing user data during the Materia rebrand. It contains:
 
 - `materials`: SKU, category, finish, dimensions, price, notes, timestamps, and compressed image data URL.
 - `sessions`: material ID, calculator inputs, calculated result, title, and timestamps.
@@ -138,7 +138,7 @@ The upload field uses `capture="environment"` on mobile browsers, allowing a cam
 
 ## Quotation Mathematics
 
-All linear calculator inputs are converted to millimetres before calculation. Width and height can be entered in different units, such as width in `ft` and height in `meter`. StudioCalc normalizes each value independently, calculates the total wall area, and displays the result in square feet.
+All linear calculator inputs are converted to millimetres before calculation. Width and height can be entered in different units, such as width in `ft` and height in `meter`. Materia normalizes each value independently, calculates the total wall area, and displays the result in square feet.
 
 Square feet is an area output, not a linear input. The app accepts `ft`, `inch`, or `meter` for width and height, then converts the resulting area to `sq ft` automatically. Millimetres remain an internal storage unit for catalog dimensions and precision.
 
@@ -187,7 +187,7 @@ If the key is missing or the request fails, `localCatalogFilter` provides a dete
 Export creates a file named like:
 
 ```text
-studiocalc-workspace-2026-08-23.json
+materia-workspace-2026-08-23.json
 ```
 
 The exported JSON contains:

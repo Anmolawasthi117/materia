@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { Material, QuoteSession } from '../types';
 
-class StudioCalcDatabase extends Dexie {
+class MateriaDatabase extends Dexie {
   materials!: Table<Material, string>;
   sessions!: Table<QuoteSession, string>;
 
@@ -14,4 +14,4 @@ class StudioCalcDatabase extends Dexie {
   }
 }
 
-export const studioCalcDb = new StudioCalcDatabase();
+export const materiaDb = new MateriaDatabase();

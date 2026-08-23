@@ -72,7 +72,7 @@ export function Workspace() {
     <div className="min-h-screen px-4 pb-8 pt-4 sm:px-6 lg:px-10">
       <main className="mx-auto grid max-w-7xl gap-5 sm:gap-6">
         <header className="safe-top flex items-center justify-between gap-4 py-2">
-          <div className="flex items-center gap-3"><div className="grid size-10 place-items-center rounded-2xl bg-ink text-paper"><Boxes size={20} /></div><div><p className="text-lg font-black tracking-[-0.05em]">StudioCalc</p><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Material intelligence</p></div></div>
+          <div className="flex items-center gap-3"><div className="grid size-10 place-items-center rounded-2xl bg-ink text-paper"><Boxes size={20} /></div><div><p className="text-lg font-black tracking-[-0.05em]">Materia</p><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Material intelligence</p></div></div>
           <Button tone="outline" size="sm" aria-label="Open settings" onClick={() => setSettingsSheetOpen(true)}><Menu size={17} /><span className="hidden sm:inline">Workspace</span></Button>
         </header>
 
