@@ -1,4 +1,4 @@
-import { Camera, ImagePlus, LoaderCircle, Save } from 'lucide-react';
+import { Camera, ImagePlus, LoaderCircle, Save, Trash2 } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { fromMillimeters, toMillimeters, toSquareFeet } from '../lib/calc';
 import { compressMaterialImage } from '../lib/image';
@@ -34,8 +34,10 @@ const USER_DIMENSION_UNITS: Array<{ value: DimensionUnit; label: string }> = [
 export function MaterialSheet({ open, onClose, material = null }: MaterialSheetProps) {
   const addMaterial = useMaterialStore((state) => state.addMaterial);
   const updateMaterial = useMaterialStore((state) => state.updateMaterial);
+  const deleteMaterial = useMaterialStore((state) => state.deleteMaterial);
   const [form, setForm] = useState(INITIAL_FORM);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState('');
   const isEditing = Boolean(material);
   const pieceLabel = form.materialType === 'tile' ? 'Tile' : 'Panel';
@@ -101,6 +103,17 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
     }
   };
 
+  const remove = async () => {
+    if (!material || !window.confirm(`Remove ${material.sku} from your material library?`)) return;
+    setIsDeleting(true);
+    try {
+      await deleteMaterial(material.id);
+      onClose();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <BottomSheet open={open} onClose={onClose} kicker="Material library" title={isEditing ? `Edit ${pieceLabel.toLowerCase()}` : `Add a ${pieceLabel.toLowerCase()}`} footer={<Button size="lg" className="w-full" onClick={() => void save()} disabled={isSaving}>{isSaving ? <LoaderCircle size={18} className="animate-spin" /> : <Save size={18} />} {isEditing ? 'Save changes' : 'Save to library'}</Button>}>
       <div className="grid gap-5">
@@ -122,6 +135,7 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
         </div>
         <p className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-zinc-600">{pieceLabel} coverage: <strong>{panelAreaSqFt.toFixed(2)} sq ft</strong>. Stored internally in millimetres for consistent calculations.</p>
         <Field label="Notes"><Textarea value={form.notes} onChange={(event) => update('notes', event.target.value)} placeholder="Supplier, texture, batch notes..." /></Field>
+        {isEditing ? <button type="button" onClick={() => void remove()} disabled={isSaving || isDeleting} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 text-sm font-bold text-red-700 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"><Trash2 size={17} /> {isDeleting ? 'Removing material...' : 'Remove material'}</button> : null}
         {error ? <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p> : null}
       </div>
     </BottomSheet>
