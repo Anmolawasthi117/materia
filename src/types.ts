@@ -20,23 +20,16 @@ export interface CalcInputs {
   roomLength: number;
   roomHeight: number;
   wallCount: number;
-  unit: DimensionUnit;
-  wastagePercent: number;
-  substrateEnabled: boolean;
-  substrateSheetPrice: number;
-  edgeBandingRatePerMeter: number;
-  laborRatePerSheet: number;
+  widthUnit: DimensionUnit;
+  heightUnit: DimensionUnit;
+  laborRatePerPanel: number;
 }
 
 export interface QuoteResult {
   wallAreaSqM: number;
-  usableAreaSqM: number;
-  sheetCount: number;
-  substrateSheetCount: number;
-  edgeBandingMeters: number;
+  panelAreaSqM: number;
+  panelCount: number;
   materialCost: number;
-  substrateCost: number;
-  edgeBandingCost: number;
   laborCost: number;
   grandTotal: number;
 }

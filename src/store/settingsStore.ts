@@ -21,6 +21,16 @@ export const useSettingsStore = create<SettingsState>()(
       setPersistentStorageGranted: (persistentStorageGranted) => set({ persistentStorageGranted }),
       setPreferredUnit: (preferredUnit) => set({ preferredUnit }),
     }),
-    { name: 'studiocalc-settings' },
+    {
+      name: 'studiocalc-settings',
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<SettingsState>;
+        return {
+          ...currentState,
+          ...persisted,
+          groqApiKey: persisted.groqApiKey?.trim() || currentState.groqApiKey,
+        };
+      },
+    },
   ),
 );

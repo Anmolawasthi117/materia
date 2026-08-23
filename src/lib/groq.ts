@@ -1,5 +1,7 @@
 import type { CatalogFilter, Material } from '../types';
 
+const GROQ_MODEL = import.meta.env.VITE_GROQ_MODEL || 'qwen/qwen3.6-27b';
+
 const EMPTY_FILTER: CatalogFilter = {
   keywords: [],
   categories: [],
@@ -62,7 +64,7 @@ export async function parseCatalogQueryWithGroq(apiKey: string, query: string): 
       Authorization: `Bearer ${apiKey.trim()}`,
     },
     body: JSON.stringify({
-      model: 'llama-3.1-8b-instant',
+      model: GROQ_MODEL,
       temperature: 0,
       messages: [
         {

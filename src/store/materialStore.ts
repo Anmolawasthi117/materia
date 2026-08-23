@@ -10,6 +10,7 @@ interface MaterialState {
   isLoading: boolean;
   loadMaterials: () => Promise<void>;
   addMaterial: (draft: MaterialDraft) => Promise<Material>;
+  updateMaterial: (id: string, draft: MaterialDraft) => Promise<void>;
   deleteMaterial: (id: string) => Promise<void>;
   setActiveMaterial: (id: string | null) => void;
   setFilterText: (value: string) => void;
@@ -51,6 +52,19 @@ export const useMaterialStore = create<MaterialState>((set) => ({
     await studioCalcDb.materials.put(material);
     set((state) => ({ materials: [material, ...state.materials] }));
     return material;
+  },
+
+  updateMaterial: async (id, draft) => {
+    const current = await studioCalcDb.materials.get(id);
+    if (!current) throw new Error('Material not found.');
+    const material: Material = {
+      ...current,
+      ...draft,
+      id,
+      updatedAt: Date.now(),
+    };
+    await studioCalcDb.materials.put(material);
+    set((state) => ({ materials: state.materials.map((item) => item.id === id ? material : item) }));
   },
 
   deleteMaterial: async (id) => {

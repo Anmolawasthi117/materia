@@ -11,8 +11,8 @@ interface CalcState extends CalcInputs {
   closeCalculator: () => void;
   setSelectedMaterialId: (id: string | null) => void;
   setUnit: (unit: DimensionUnit) => void;
-  setNumericField: (field: 'roomLength' | 'roomHeight' | 'wallCount' | 'wastagePercent' | 'substrateSheetPrice' | 'edgeBandingRatePerMeter' | 'laborRatePerSheet', value: number) => void;
-  setSubstrateEnabled: (value: boolean) => void;
+  setDimensionUnit: (field: 'widthUnit' | 'heightUnit', unit: DimensionUnit) => void;
+  setNumericField: (field: 'roomLength' | 'roomHeight' | 'wallCount' | 'laborRatePerPanel', value: number) => void;
   loadSessions: () => Promise<void>;
   saveSession: (materialId: string, result: QuoteResult) => Promise<void>;
 }
@@ -20,25 +20,21 @@ interface CalcState extends CalcInputs {
 export const useCalcStore = create<CalcState>((set, get) => ({
   isOpen: false,
   selectedMaterialId: null,
-  unit: 'mm',
+  widthUnit: 'mm',
+  heightUnit: 'mm',
   roomLength: 3600,
   roomHeight: 2700,
   wallCount: 1,
-  wastagePercent: 12,
-  substrateEnabled: true,
-  substrateSheetPrice: 1850,
-  edgeBandingRatePerMeter: 28,
-  laborRatePerSheet: 650,
+  laborRatePerPanel: 650,
   sessions: [],
   isSaving: false,
 
   openCalculator: (selectedMaterialId) => set({ selectedMaterialId, isOpen: true }),
   closeCalculator: () => set({ isOpen: false }),
   setSelectedMaterialId: (selectedMaterialId) => set({ selectedMaterialId }),
-  setUnit: (unit) => set({ unit }),
+  setUnit: (unit) => set({ widthUnit: unit, heightUnit: unit }),
+  setDimensionUnit: (field, unit) => set({ [field]: unit } as Partial<CalcState>),
   setNumericField: (field, value) => set({ [field]: Number.isFinite(value) ? value : 0 } as Partial<CalcState>),
-  setSubstrateEnabled: (substrateEnabled) => set({ substrateEnabled }),
-
   loadSessions: async () => {
     const sessions = await studioCalcDb.sessions.orderBy('updatedAt').reverse().toArray();
     set({ sessions });
@@ -56,12 +52,9 @@ export const useCalcStore = create<CalcState>((set, get) => ({
         roomLength: state.roomLength,
         roomHeight: state.roomHeight,
         wallCount: state.wallCount,
-        unit: state.unit,
-        wastagePercent: state.wastagePercent,
-        substrateEnabled: state.substrateEnabled,
-        substrateSheetPrice: state.substrateSheetPrice,
-        edgeBandingRatePerMeter: state.edgeBandingRatePerMeter,
-        laborRatePerSheet: state.laborRatePerSheet,
+        widthUnit: state.widthUnit,
+        heightUnit: state.heightUnit,
+        laborRatePerPanel: state.laborRatePerPanel,
       },
       result,
       createdAt: now,

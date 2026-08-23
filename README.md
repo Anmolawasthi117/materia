@@ -12,7 +12,7 @@ The application is intentionally offline-first. Materials, compressed swatch ima
 4. Browse the material library through the bento grid.
 5. Search with standard filters or natural language such as `glossy under INR 3000`.
 6. Open a material in Quotation Studio.
-7. Enter wall dimensions, wall count, wastage, substrate, edge-banding, and labor rates.
+7. Enter wall dimensions, wall count, and your custom labour cost per panel. Width and height can use different units.
 8. Save the quotation session locally or export the full workspace as JSON.
 
 ## Technology
@@ -61,11 +61,12 @@ Copy `.env.example` to `.env` if the file does not already exist, then add the o
 
 ```env
 VITE_GROQ_API_KEY=gsk_your_key_here
+VITE_GROQ_MODEL=qwen/qwen3.6-27b
 ```
 
 The repository includes a blank `.env` placeholder for local setup. `.env` is ignored by git, while `.env.example` is safe to commit.
 
-The app also accepts the key from the Settings sheet. A key found in `VITE_GROQ_API_KEY` is used as the initial value, and the settings value is persisted in local storage.
+The app also accepts the key from the Settings sheet. A key found in `VITE_GROQ_API_KEY` is used as the initial value, and the settings value is persisted in local storage. `VITE_GROQ_MODEL` controls the model sent to Groq; the default is the verified `qwen/qwen3.6-27b` model.
 
 ### Security note
 
@@ -78,8 +79,8 @@ src/
   components/
     CalcSheet.tsx       Quotation calculator bottom sheet
     FilterBar.tsx       Search input, quick filters, AI trigger
-    MaterialCard.tsx    Material library card
-    MaterialSheet.tsx   Material intake and image upload sheet
+    MaterialCard.tsx    Material library card and edit action
+    MaterialSheet.tsx   Material intake, edit, and image upload sheet
     SettingsSheet.tsx   API key, storage, import, and export sheet
     Workspace.tsx       Main responsive bento-grid workspace
     ui.tsx              Shared buttons, fields, pills, and sheet primitive
@@ -137,27 +138,29 @@ The upload field uses `capture="environment"` on mobile browsers, allowing a cam
 
 ## Quotation Mathematics
 
-All calculator inputs are converted to millimetres before calculation.
+All linear calculator inputs are converted to millimetres before calculation. Width and height can be entered in different units, such as width in `mm` and height in `ft`. StudioCalc normalizes each value independently, calculates the total wall area, and displays area in both square metres and square feet.
+
+Square feet is an area output, not a linear input. The app accepts `mm`, `in`, or `ft` for width and height, then converts the resulting area to `sq ft` automatically.
 
 ```text
 wallAreaSqMm = roomLengthMm * roomHeightMm * wallCount
-usableAreaSqMm = wallAreaSqMm * (1 + wastagePercent / 100)
-sheetAreaSqMm = materialWidthMm * materialHeightMm
-sheetCount = ceil(usableAreaSqMm / sheetAreaSqMm)
-edgeBandingMeters = 2 * (roomLengthMm + roomHeightMm) * wallCount / 1000
+panelAreaSqMm = materialHeightMm * materialWidthMm
+panelCount = ceil(wallAreaSqMm / panelAreaSqMm)
+pricePerPanel = panelPrice + laborRatePerPanel
+grandTotal = panelCount * pricePerPanel
+wallAreaSqFt = wallAreaSqMm / 1,000,000 * 10.7639104167
+panelAreaSqFt = panelAreaSqMm / 1,000,000 * 10.7639104167
 ```
 
 The cost breakdown is:
 
 ```text
-materialCost = sheetCount * material.sheetPrice
-substrateCost = substrateSheetCount * substrateSheetPrice
-edgeBandingCost = edgeBandingMeters * edgeBandingRatePerMeter
-laborCost = sheetCount * laborRatePerSheet
-grandTotal = materialCost + substrateCost + edgeBandingCost + laborCost
+materialCost = panelCount * material.sheetPrice
+laborCost = panelCount * laborRatePerPanel
+grandTotal = materialCost + laborCost
 ```
 
-The calculator currently uses the same rounded sheet count for the finish layer and the optional 18 mm HDHMR substrate layer.
+`ceil` is used instead of `floor` because a partial panel cannot be ordered as a complete panel. Cut allowance, HDHMR, edge finishing, transport, tax, and other optional extras are intentionally not included in this core quotation formula.
 
 ## Natural-Language Filtering
 
@@ -167,7 +170,7 @@ When a Groq key is available, `parseCatalogQueryWithGroq` sends the query to:
 https://api.groq.com/openai/v1/chat/completions
 ```
 
-The configured model is `llama-3.1-8b-instant`. The prompt asks for a small JSON filter object containing:
+The configured model defaults to `qwen/qwen3.6-27b` and can be changed with `VITE_GROQ_MODEL`. The prompt asks for a small JSON filter object containing:
 
 - `keywords`
 - `categories`

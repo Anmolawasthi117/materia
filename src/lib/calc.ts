@@ -1,45 +1,41 @@
-import type { CalcInputs, Material, QuoteResult } from '../types';
+import type { CalcInputs, DimensionUnit, Material, QuoteResult } from '../types';
 
 export const DEFAULT_SHEET_WIDTH_MM = 2440;
 export const DEFAULT_SHEET_HEIGHT_MM = 1220;
+export const SQUARE_FEET_PER_SQUARE_METER = 10.7639104167;
 
-/** Convert a user-entered dimension into the millimetre unit used by the calculator. */
-export function toMillimeters(value: number, unit: CalcInputs['unit']): number {
+/** Convert a user-entered linear dimension into the millimetre unit used by the calculator. */
+export function toMillimeters(value: number, unit: DimensionUnit): number {
   if (unit === 'in') return value * 25.4;
   if (unit === 'ft') return value * 304.8;
   return value;
 }
 
-/** Calculate sheet quantities and the complete quotation breakdown for one material. */
+/** Convert a square-metre area to square feet for customer-friendly display. */
+export function toSquareFeet(areaSqM: number): number {
+  return Math.max(0, areaSqM) * SQUARE_FEET_PER_SQUARE_METER;
+}
+
+/** Calculate panel quantity and the complete quotation using the StudioCalc core formula. */
 export function calculateQuote(material: Material, inputs: CalcInputs): QuoteResult {
-  const roomLengthMm = Math.max(0, toMillimeters(inputs.roomLength, inputs.unit));
-  const roomHeightMm = Math.max(0, toMillimeters(inputs.roomHeight, inputs.unit));
+  const roomLengthMm = Math.max(0, toMillimeters(inputs.roomLength, inputs.widthUnit));
+  const roomHeightMm = Math.max(0, toMillimeters(inputs.roomHeight, inputs.heightUnit));
   const wallCount = Math.max(1, Math.round(inputs.wallCount || 1));
   const wallAreaSqMm = roomLengthMm * roomHeightMm * wallCount;
-  const wastageMultiplier = 1 + Math.max(0, inputs.wastagePercent) / 100;
-  const usableAreaSqMm = wallAreaSqMm * wastageMultiplier;
-  const sheetWidthMm = material.widthMm || DEFAULT_SHEET_WIDTH_MM;
-  const sheetHeightMm = material.heightMm || DEFAULT_SHEET_HEIGHT_MM;
-  const sheetAreaSqMm = sheetWidthMm * sheetHeightMm;
-  const sheetCount = sheetAreaSqMm > 0 ? Math.ceil(usableAreaSqMm / sheetAreaSqMm) : 0;
-  const edgeBandingMeters = ((roomLengthMm + roomHeightMm) * 2 * wallCount) / 1000;
-  const substrateSheetCount = inputs.substrateEnabled ? sheetCount : 0;
-  const materialCost = sheetCount * Math.max(0, material.sheetPrice);
-  const substrateCost = substrateSheetCount * Math.max(0, inputs.substrateSheetPrice);
-  const edgeBandingCost = edgeBandingMeters * Math.max(0, inputs.edgeBandingRatePerMeter);
-  const laborCost = sheetCount * Math.max(0, inputs.laborRatePerSheet);
+  const panelWidthMm = material.widthMm || DEFAULT_SHEET_WIDTH_MM;
+  const panelHeightMm = material.heightMm || DEFAULT_SHEET_HEIGHT_MM;
+  const panelAreaSqMm = panelWidthMm * panelHeightMm;
+  const panelCount = panelAreaSqMm > 0 ? Math.ceil(wallAreaSqMm / panelAreaSqMm) : 0;
+  const materialCost = panelCount * Math.max(0, material.sheetPrice);
+  const laborCost = panelCount * Math.max(0, inputs.laborRatePerPanel);
 
   return {
     wallAreaSqM: wallAreaSqMm / 1_000_000,
-    usableAreaSqM: usableAreaSqMm / 1_000_000,
-    sheetCount,
-    substrateSheetCount,
-    edgeBandingMeters,
+    panelAreaSqM: panelAreaSqMm / 1_000_000,
+    panelCount,
     materialCost,
-    substrateCost,
-    edgeBandingCost,
     laborCost,
-    grandTotal: materialCost + substrateCost + edgeBandingCost + laborCost,
+    grandTotal: materialCost + laborCost,
   };
 }
 

@@ -5,6 +5,7 @@ import { filterMaterials, localCatalogFilter, parseCatalogQueryWithGroq } from '
 import { requestPersistentStorage } from '../lib/pwa';
 import { useCalcStore } from '../store/calcStore';
 import { useMaterialStore } from '../store/materialStore';
+import type { Material } from '../types';
 import { useSettingsStore } from '../store/settingsStore';
 import { CalcSheet } from './CalcSheet';
 import { FilterBar } from './FilterBar';
@@ -31,6 +32,7 @@ export function Workspace() {
   const persistentStorageGranted = useSettingsStore((state) => state.persistentStorageGranted);
   const setPersistentStorageGranted = useSettingsStore((state) => state.setPersistentStorageGranted);
   const [isMaterialSheetOpen, setMaterialSheetOpen] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [isSettingsSheetOpen, setSettingsSheetOpen] = useState(false);
   const [isAiLoading, setAiLoading] = useState(false);
   const [aiNotice, setAiNotice] = useState('');
@@ -86,11 +88,11 @@ export function Workspace() {
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading ? Array.from({ length: 3 }).map((_, index) => <div key={index} className="aspect-[1.2] animate-pulse rounded-[1.6rem] border border-line bg-white/70" />) : null}
           {!isLoading && visibleMaterials.length === 0 ? <div className="sm:col-span-2 lg:col-span-3 rounded-[1.6rem] border border-dashed border-line bg-white/60 px-6 py-16 text-center"><p className="text-xl font-black tracking-[-0.04em]">No finishes match that search.</p><p className="mt-2 text-sm text-zinc-500">Try a category, a finish, or a price ceiling.</p><Button tone="outline" size="sm" className="mt-6" onClick={clearFilters}>Clear filters</Button></div> : null}
-          <AnimatePresence mode="popLayout">{visibleMaterials.map((material, index) => <MaterialCard key={material.id} material={material} index={index} onOpen={() => openCalculator(material.id)} />)}</AnimatePresence>
+          <AnimatePresence mode="popLayout">{visibleMaterials.map((material, index) => <MaterialCard key={material.id} material={material} index={index} onOpen={() => openCalculator(material.id)} onEdit={() => { setEditingMaterial(material); setMaterialSheetOpen(true); }} />)}</AnimatePresence>
         </section>
       </main>
 
-      <MaterialSheet open={isMaterialSheetOpen} onClose={() => setMaterialSheetOpen(false)} />
+      <MaterialSheet open={isMaterialSheetOpen} material={editingMaterial} onClose={() => { setMaterialSheetOpen(false); setEditingMaterial(null); }} />
       <SettingsSheet open={isSettingsSheetOpen} onClose={() => setSettingsSheetOpen(false)} />
       <CalcSheet open={isCalcOpen} onClose={closeCalculator} />
     </div>
