@@ -1,7 +1,9 @@
-export type DimensionUnit = 'mm' | 'in' | 'ft';
+export type DimensionUnit = 'mm' | 'in' | 'ft' | 'm';
+export type MaterialType = 'panel' | 'tile';
 
 export interface Material {
   id: string;
+  materialType: MaterialType;
   sku: string;
   category: string;
   finish: string;
@@ -28,7 +30,7 @@ export interface CalcInputs {
 export interface QuoteResult {
   wallAreaSqM: number;
   panelAreaSqM: number;
-  panelCount: number;
+  pieceCount: number;
   materialCost: number;
   laborCost: number;
   grandTotal: number;

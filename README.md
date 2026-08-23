@@ -138,16 +138,16 @@ The upload field uses `capture="environment"` on mobile browsers, allowing a cam
 
 ## Quotation Mathematics
 
-All linear calculator inputs are converted to millimetres before calculation. Width and height can be entered in different units, such as width in `mm` and height in `ft`. StudioCalc normalizes each value independently, calculates the total wall area, and displays area in both square metres and square feet.
+All linear calculator inputs are converted to millimetres before calculation. Width and height can be entered in different units, such as width in `ft` and height in `meter`. StudioCalc normalizes each value independently, calculates the total wall area, and displays the result in square feet.
 
-Square feet is an area output, not a linear input. The app accepts `mm`, `in`, or `ft` for width and height, then converts the resulting area to `sq ft` automatically.
+Square feet is an area output, not a linear input. The app accepts `ft`, `inch`, or `meter` for width and height, then converts the resulting area to `sq ft` automatically. Millimetres remain an internal storage unit for catalog dimensions and precision.
 
 ```text
 wallAreaSqMm = roomLengthMm * roomHeightMm * wallCount
 panelAreaSqMm = materialHeightMm * materialWidthMm
-panelCount = ceil(wallAreaSqMm / panelAreaSqMm)
-pricePerPanel = panelPrice + laborRatePerPanel
-grandTotal = panelCount * pricePerPanel
+pieceCount = ceil(wallAreaSqMm / panelAreaSqMm)
+pricePerPiece = piecePrice + laborRatePerPanel
+grandTotal = pieceCount * pricePerPiece
 wallAreaSqFt = wallAreaSqMm / 1,000,000 * 10.7639104167
 panelAreaSqFt = panelAreaSqMm / 1,000,000 * 10.7639104167
 ```
@@ -155,8 +155,8 @@ panelAreaSqFt = panelAreaSqMm / 1,000,000 * 10.7639104167
 The cost breakdown is:
 
 ```text
-materialCost = panelCount * material.sheetPrice
-laborCost = panelCount * laborRatePerPanel
+materialCost = pieceCount * material.sheetPrice
+laborCost = pieceCount * laborRatePerPanel
 grandTotal = materialCost + laborCost
 ```
 

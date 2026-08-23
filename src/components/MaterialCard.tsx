@@ -13,6 +13,7 @@ interface MaterialCardProps {
 
 export function MaterialCard({ material, index, onOpen, onEdit }: MaterialCardProps) {
   const panelAreaSqFt = toSquareFeet((material.widthMm * material.heightMm) / 1_000_000);
+  const pieceLabel = material.materialType === 'tile' ? 'Tile' : 'Panel';
 
   return (
     <motion.article
@@ -24,13 +25,13 @@ export function MaterialCard({ material, index, onOpen, onEdit }: MaterialCardPr
     >
       <div className="relative aspect-[1.36] overflow-hidden bg-[#e7e1d7]">
         {material.imageDataUrl ? <img src={material.imageDataUrl} alt={`${material.sku} ${material.finish} swatch`} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-zinc-400"><Box size={34} strokeWidth={1.2} /></div>}
-        <div className="absolute left-3 top-3 flex gap-2"><span className="rounded-full border border-white/60 bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur">{material.category}</span></div>
-        <div className="absolute bottom-3 right-3 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-paper">{formatCurrency(material.sheetPrice)}</div>
+        <div className="absolute left-3 top-3 flex gap-2"><span className="rounded-full border border-white/60 bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur">{pieceLabel}</span><span className="rounded-full border border-white/60 bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur">{material.category}</span></div>
+        <div className="absolute bottom-3 right-3 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-paper">{formatCurrency(material.sheetPrice)} / piece</div>
       </div>
       <div className="grid gap-4 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-4">
           <div><p className="text-sm font-black tracking-[-0.02em]">{material.sku}</p><p className="mt-1 text-sm text-zinc-500">{material.finish}</p></div>
-          <p className="text-right text-[11px] font-semibold leading-5 text-zinc-400">{material.widthMm} x {material.heightMm}<br />mm panel<br />{formatNumber(panelAreaSqFt, 2)} sq ft</p>
+          <p className="text-right text-[11px] font-semibold leading-5 text-zinc-400">{formatNumber(panelAreaSqFt, 2)} sq ft<br />per {pieceLabel.toLowerCase()}</p>
         </div>
         <div className="flex gap-2"><Button tone="outline" size="sm" className="min-w-0 flex-1 justify-between" onClick={onOpen}>Open quotation studio <ArrowUpRight size={16} /></Button><Button tone="quiet" size="sm" aria-label={`Edit ${material.sku}`} onClick={onEdit}><Edit3 size={16} /></Button></div>
       </div>

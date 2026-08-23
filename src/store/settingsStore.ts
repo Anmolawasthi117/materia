@@ -16,7 +16,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       groqApiKey: import.meta.env.VITE_GROQ_API_KEY ?? '',
       persistentStorageGranted: false,
-      preferredUnit: 'mm',
+      preferredUnit: 'ft',
       setGroqApiKey: (groqApiKey) => set({ groqApiKey }),
       setPersistentStorageGranted: (persistentStorageGranted) => set({ persistentStorageGranted }),
       setPreferredUnit: (preferredUnit) => set({ preferredUnit }),

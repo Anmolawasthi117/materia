@@ -11,7 +11,7 @@ interface CalcSheetProps {
   onClose: () => void;
 }
 
-const UNITS = ['mm', 'in', 'ft'] as const;
+const UNITS = ['ft', 'in', 'm'] as const;
 
 export function CalcSheet({ open, onClose }: CalcSheetProps) {
   const materials = useMaterialStore((state) => state.materials);
@@ -37,8 +37,10 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
 
   const numeric = (field: Parameters<typeof setNumericField>[0]) =>
     (event: ChangeEvent<HTMLInputElement>) => setNumericField(field, Number(event.target.value));
-  const widthUnitLabel = inputs.widthUnit === 'mm' ? 'mm' : inputs.widthUnit === 'in' ? 'inches' : 'feet';
-  const heightUnitLabel = inputs.heightUnit === 'mm' ? 'mm' : inputs.heightUnit === 'in' ? 'inches' : 'feet';
+  const widthUnitLabel = inputs.widthUnit === 'in' ? 'inches' : inputs.widthUnit === 'm' ? 'meters' : 'feet';
+  const heightUnitLabel = inputs.heightUnit === 'in' ? 'inches' : inputs.heightUnit === 'm' ? 'meters' : 'feet';
+  const pieceLabel = material.materialType === 'tile' ? 'tiles' : 'panels';
+  const pieceSingular = material.materialType === 'tile' ? 'tile' : 'panel';
   const pricePerPanel = material.sheetPrice + inputs.laborRatePerPanel;
 
   return (
@@ -73,13 +75,13 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
             <div><SectionLabel>Wall dimensions</SectionLabel><p className="mt-1 text-sm text-zinc-500">Tell us the wall size and how many walls use this material.</p></div>
             <Ruler size={20} className="text-zinc-400" />
           </div>
-          <div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold text-zinc-500">Set both:</span>{UNITS.map((unit) => <Pill key={unit} active={inputs.widthUnit === unit && inputs.heightUnit === unit} onClick={() => setUnit(unit)}>{unit}</Pill>)}<span className="ml-1 text-xs text-zinc-400">Each field can still use a different unit.</span></div>
+          <div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold text-zinc-500">Set both:</span>{UNITS.map((unit) => <Pill key={unit} active={inputs.widthUnit === unit && inputs.heightUnit === unit} onClick={() => setUnit(unit)}>{unit === 'in' ? 'inch' : unit === 'm' ? 'meter' : 'ft'}</Pill>)}<span className="ml-1 text-xs text-zinc-400">Each field can still use a different unit.</span></div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Wall width"><div className="flex gap-2"><Input type="number" min="0" value={inputs.roomLength} onChange={numeric('roomLength')} /><Select aria-label="Wall width unit" value={inputs.widthUnit} onChange={(event) => setDimensionUnit('widthUnit', event.target.value as typeof inputs.widthUnit)} className="w-24 shrink-0 px-3"><option value="mm">mm</option><option value="in">in</option><option value="ft">ft</option></Select></div></Field>
-            <Field label="Wall height"><div className="flex gap-2"><Input type="number" min="0" value={inputs.roomHeight} onChange={numeric('roomHeight')} /><Select aria-label="Wall height unit" value={inputs.heightUnit} onChange={(event) => setDimensionUnit('heightUnit', event.target.value as typeof inputs.heightUnit)} className="w-24 shrink-0 px-3"><option value="mm">mm</option><option value="in">in</option><option value="ft">ft</option></Select></div></Field>
+            <Field label="Wall width"><div className="flex gap-2"><Input type="number" min="0" value={inputs.roomLength} onChange={numeric('roomLength')} /><Select aria-label="Wall width unit" value={inputs.widthUnit} onChange={(event) => setDimensionUnit('widthUnit', event.target.value as typeof inputs.widthUnit)} className="w-24 shrink-0 px-3"><option value="ft">ft</option><option value="in">inch</option><option value="m">meter</option></Select></div></Field>
+            <Field label="Wall height"><div className="flex gap-2"><Input type="number" min="0" value={inputs.roomHeight} onChange={numeric('roomHeight')} /><Select aria-label="Wall height unit" value={inputs.heightUnit} onChange={(event) => setDimensionUnit('heightUnit', event.target.value as typeof inputs.heightUnit)} className="w-24 shrink-0 px-3"><option value="ft">ft</option><option value="in">inch</option><option value="m">meter</option></Select></div></Field>
             <Field label="Number of walls"><Input type="number" min="1" value={inputs.wallCount} onChange={numeric('wallCount')} /></Field>
           </div>
-          <p className="text-xs leading-5 text-zinc-500">You can enter width in mm and height in feet, for example. StudioCalc converts both to mm before calculating the area.</p>
+          <p className="text-xs leading-5 text-zinc-500">You can enter width in ft and height in meter, for example. StudioCalc converts both internally before calculating the area.</p>
         </section>
 
         <section className="grid gap-4 rounded-[1.5rem] border border-line bg-white p-4 sm:p-5">
@@ -94,23 +96,23 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
             <span className="text-xs font-bold text-zinc-500">Formula</span>
           </summary>
           <div className="grid gap-3 border-t border-line/80 px-4 py-4 sm:px-5">
-            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">1. Total wall area</p><p className="text-xs leading-5 text-zinc-500">{inputs.roomHeight} {heightUnitLabel} x {inputs.roomLength} {widthUnitLabel} x {inputs.wallCount} wall{inputs.wallCount === 1 ? '' : 's'}</p></div><span className="text-right text-sm font-black">{formatNumber(result.wallAreaSqM, 2)} m2<br />{formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft</span></div>
-            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">2. Area covered by one panel</p><p className="text-xs leading-5 text-zinc-500">{material.heightMm} mm x {material.widthMm} mm</p></div><span className="text-right text-sm font-black">{formatNumber(result.panelAreaSqM, 2)} m2<br />{formatNumber(toSquareFeet(result.panelAreaSqM), 2)} sq ft</span></div>
-            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">3. Panels required</p><p className="text-xs leading-5 text-zinc-500">Wall area divided by panel area, rounded up to a whole panel</p></div><span className="text-sm font-black">{result.panelCount} panels</span></div>
-            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">4. Price per panel</p><p className="text-xs leading-5 text-zinc-500">Panel price {formatCurrency(material.sheetPrice)} + labour {formatCurrency(inputs.laborRatePerPanel)}</p></div><span className="text-sm font-black">{formatCurrency(pricePerPanel)}</span></div>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">1. Total wall area</p><p className="text-xs leading-5 text-zinc-500">{inputs.roomHeight} {heightUnitLabel} x {inputs.roomLength} {widthUnitLabel} x {inputs.wallCount} wall{inputs.wallCount === 1 ? '' : 's'}</p></div><span className="text-sm font-black">{formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft</span></div>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">2. Area covered by one {pieceSingular}</p><p className="text-xs leading-5 text-zinc-500">{material.heightMm} mm x {material.widthMm} mm</p></div><span className="text-right text-sm font-black">{formatNumber(toSquareFeet(result.panelAreaSqM), 2)} sq ft</span></div>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">3. {pieceLabel} required</p><p className="text-xs leading-5 text-zinc-500">Wall area divided by piece area, rounded up to a whole {pieceSingular}</p></div><span className="text-sm font-black">{result.pieceCount} {pieceLabel}</span></div>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">4. Price per {pieceSingular}</p><p className="text-xs leading-5 text-zinc-500">Material price {formatCurrency(material.sheetPrice)} + labour {formatCurrency(inputs.laborRatePerPanel)}</p></div><span className="text-sm font-black">{formatCurrency(pricePerPanel)}</span></div>
             <div className="rounded-xl bg-white/70 px-3 py-3 text-xs leading-5 text-zinc-600">Final price = number of panels x (panel price + labour cost per panel). No cut allowance or optional extras are included.</div>
           </div>
         </details>
 
         <section className="overflow-hidden rounded-[1.6rem] bg-ink text-paper">
           <div className="grid gap-4 border-b border-white/15 p-5 sm:p-6">
-            <div className="flex items-center justify-between"><div><SectionLabel>Final panel quotation</SectionLabel><p className="mt-1 text-sm text-white/60">Your material and labour total.</p></div><span className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold">{result.panelCount} panels</span></div>
+            <div className="flex items-center justify-between"><div><SectionLabel>Final {pieceSingular} quotation</SectionLabel><p className="mt-1 text-sm text-white/60">Your material and labour total.</p></div><span className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold">{result.pieceCount} {pieceLabel}</span></div>
             <div className="text-4xl font-black tracking-[-0.06em]">{formatCurrency(result.grandTotal)}</div>
-            <p className="text-xs text-white/60">{formatNumber(result.wallAreaSqM, 2)} m2 / {formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft wall area - {formatCurrency(pricePerPanel)} per panel</p>
+            <p className="text-xs text-white/60">{formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft wall area - {formatCurrency(pricePerPanel)} per {pieceSingular}</p>
           </div>
           <div className="grid gap-3 p-5 text-sm sm:p-6">
-            <div className="flex justify-between gap-4"><span className="text-white/60">Panel material ({result.panelCount} x {formatCurrency(material.sheetPrice)})</span><span className="font-bold">{formatCurrency(result.materialCost)}</span></div>
-            <div className="flex justify-between gap-4"><span className="text-white/60">Panel labour ({result.panelCount} x {formatCurrency(inputs.laborRatePerPanel)})</span><span className="font-bold">{formatCurrency(result.laborCost)}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-white/60">{pieceSingular} material ({result.pieceCount} x {formatCurrency(material.sheetPrice)})</span><span className="font-bold">{formatCurrency(result.materialCost)}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-white/60">{pieceSingular} labour ({result.pieceCount} x {formatCurrency(inputs.laborRatePerPanel)})</span><span className="font-bold">{formatCurrency(result.laborCost)}</span></div>
           </div>
           <p className="border-t border-white/15 px-5 py-4 text-xs leading-5 text-white/55 sm:px-6">This price follows the measurements, panel price, and labour rate entered above. Confirm openings, special cuts, transport, taxes, and site conditions separately.</p>
         </section>
