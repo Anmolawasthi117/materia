@@ -10,7 +10,7 @@ The application is intentionally offline-first. Materials, compressed swatch ima
 2. Add a material by photographing or selecting a swatch image.
 3. Enter the SKU, category, finish, sheet dimensions, price, and notes.
 4. Browse the material library through the bento grid.
-5. Search with standard filters or natural language such as `glossy under INR 3000`.
+5. Search the catalog with quick filters or an on-device text search.
 6. Open a material in Quotation Studio.
 7. Enter wall dimensions, wall count, and one fixed labour cost for the overall fitting. Width and height can use different units.
 8. Save the quotation session locally or export the full workspace as JSON.
@@ -55,47 +55,30 @@ npm run preview
 
 The production build is emitted to `dist/`.
 
-## Environment Variables
-
-Copy `.env.example` to `.env` if the file does not already exist, then add the optional Groq key:
-
-```env
-VITE_GROQ_API_KEY=gsk_your_key_here
-VITE_GROQ_MODEL=qwen/qwen3.6-27b
-```
-
-The repository includes a blank `.env` placeholder for local setup. `.env` is ignored by git, while `.env.example` is safe to commit.
-
-The app also accepts the key from the Settings sheet. A key found in `VITE_GROQ_API_KEY` is used as the initial value, and the settings value is persisted in local storage. `VITE_GROQ_MODEL` controls the model sent to Groq; the default is the verified `qwen/qwen3.6-27b` model.
-
-### Security note
-
-This is a zero-auth client-only application. Vite `VITE_*` values are bundled into browser code, so a Groq key placed in `.env` is visible to users of the deployed app. This is acceptable for a personal or trusted-device workflow, but a multi-user production deployment should move the Groq call behind an authenticated server or edge function.
-
 ## Project Structure
 
 ```text
 src/
   components/
     CalcSheet.tsx       Quotation calculator bottom sheet
-    FilterBar.tsx       Search input, quick filters, AI trigger
+    FilterBar.tsx       On-device search input and quick filters
     MaterialCard.tsx    Material library card and edit action
     MaterialSheet.tsx   Material intake, edit, and image upload sheet
-    SettingsSheet.tsx   API key, storage, import, and export sheet
+    SettingsSheet.tsx   Storage, import, and export sheet
     Workspace.tsx       Main responsive bento-grid workspace
     ui.tsx              Shared buttons, fields, pills, and sheet primitive
   db/
     index.ts            Dexie database and IndexedDB table definitions
   lib/
     calc.ts             Pure unit conversion and quotation calculations
-    groq.ts             Local filtering, Groq parsing, and filter application
+    catalogFilter.ts    Local filtering and catalog sorting
     image.ts            Client-side WebP compression pipeline
     pwa.ts              Persistent storage and service worker helpers
     workspace.ts        JSON workspace export/import helpers
   store/
     calcStore.ts        Calculator inputs and saved quotation sessions
     materialStore.ts    Material records and catalog filters
-    settingsStore.ts    Persisted local settings and Groq key
+    settingsStore.ts    Persisted local settings
   types.ts              Shared domain types
   App.tsx               React Router entry point
   main.tsx              React bootstrap and service worker registration
@@ -113,7 +96,7 @@ public/
 
 `useCalcStore` owns the current quotation inputs, selected material, and saved quotation sessions.
 
-`useSettingsStore` uses Zustand persistence with local storage for the Groq key, persistent-storage status, and preferred unit.
+`useSettingsStore` uses Zustand persistence with local storage for persistent-storage status and preferred unit.
 
 ### Dexie tables
 
@@ -162,26 +145,6 @@ grandTotal = materialCost + laborCost
 
 `ceil` is used instead of `floor` because a partial panel cannot be ordered as a complete panel. Cut allowance, HDHMR, edge finishing, transport, tax, and other optional extras are intentionally not included in this core quotation formula.
 
-## Natural-Language Filtering
-
-When a Groq key is available, `parseCatalogQueryWithGroq` sends the query to:
-
-```text
-https://api.groq.com/openai/v1/chat/completions
-```
-
-The configured model defaults to `qwen/qwen3.6-27b` and can be changed with `VITE_GROQ_MODEL`. The prompt asks for a small JSON filter object containing:
-
-- `keywords`
-- `categories`
-- `finishes`
-- `minPrice`
-- `maxPrice`
-- `sortBy`
-- `sortOrder`
-
-If the key is missing or the request fails, `localCatalogFilter` provides a deterministic fallback for common categories, finishes, price ceilings, and sorting words.
-
 ## Workspace Portability
 
 Export creates a file named like:
@@ -198,10 +161,7 @@ The exported JSON contains:
   exportedAt: string,
   materials: Material[],
   sessions: QuoteSession[],
-  settings?: {
-    groqApiKey?: string,
-    preferredUnit?: DimensionUnit
-  }
+  settings?: { preferredUnit?: DimensionUnit }
 }
 ```
 
@@ -238,7 +198,7 @@ When adding a domain feature:
 
 ## Push-Ready Checklist
 
-- `.env` is ignored and `.env.example` documents the required variable.
+- `.env` is ignored and `.env.example` documents that no environment key is currently required.
 - `node_modules/`, `dist/`, logs, editor files, and TypeScript build metadata are ignored.
 - The app builds with `npm run build`.
 - The service worker and manifest live in `public/` and are copied into `dist/` during build.
@@ -247,7 +207,6 @@ When adding a domain feature:
 ## Current Limitations
 
 - There is no automated unit-test suite yet.
-- The Groq key is client-side when configured through Vite.
 - The service worker uses a simple cache-first strategy rather than a versioned runtime asset manifest.
 - Quotation math is area-based; sheet nesting and cut-plan optimization are not modeled.
 

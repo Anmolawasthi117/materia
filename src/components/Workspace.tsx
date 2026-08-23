@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Boxes, CirclePlus, CloudOff, Database, Menu, Sparkles, WandSparkles } from 'lucide-react';
+import { Boxes, CirclePlus, CloudOff, Database, Menu, WandSparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { filterMaterials, localCatalogFilter, parseCatalogQueryWithGroq } from '../lib/groq';
+import { filterMaterials, localCatalogFilter } from '../lib/catalogFilter';
 import { requestPersistentStorage } from '../lib/pwa';
 import { useCalcStore } from '../store/calcStore';
 import { useMaterialStore } from '../store/materialStore';
@@ -28,14 +28,11 @@ export function Workspace() {
   const openCalculator = useCalcStore((state) => state.openCalculator);
   const isCalcOpen = useCalcStore((state) => state.isOpen);
   const closeCalculator = useCalcStore((state) => state.closeCalculator);
-  const groqApiKey = useSettingsStore((state) => state.groqApiKey);
   const persistentStorageGranted = useSettingsStore((state) => state.persistentStorageGranted);
   const setPersistentStorageGranted = useSettingsStore((state) => state.setPersistentStorageGranted);
   const [isMaterialSheetOpen, setMaterialSheetOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [isSettingsSheetOpen, setSettingsSheetOpen] = useState(false);
-  const [isAiLoading, setAiLoading] = useState(false);
-  const [aiNotice, setAiNotice] = useState('');
 
   useEffect(() => {
     void Promise.all([loadMaterials(), loadSessions()]);
@@ -43,24 +40,13 @@ export function Workspace() {
 
   const visibleMaterials = useMemo(() => filterMaterials(materials, structuredFilter), [materials, structuredFilter]);
 
-  const runFilter = async (query: string) => {
+  const runFilter = (query: string) => {
     setFilterText(query);
     if (!query.trim()) {
       clearFilters();
       return;
     }
-    setAiLoading(true);
-    setAiNotice('');
-    try {
-      const filter = groqApiKey ? await parseCatalogQueryWithGroq(groqApiKey, query) : localCatalogFilter(query);
-      setStructuredFilter(filter);
-      setAiNotice(groqApiKey ? 'AI filter applied' : 'Local filter applied');
-    } catch {
-      setStructuredFilter(localCatalogFilter(query));
-      setAiNotice('Groq unavailable, so the local filter is active');
-    } finally {
-      setAiLoading(false);
-    }
+    setStructuredFilter(localCatalogFilter(query));
   };
 
   const enableStorage = async () => {
@@ -83,7 +69,7 @@ export function Workspace() {
 
         {!persistentStorageGranted ? <motion.section initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex flex-col gap-4 rounded-[1.5rem] border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"><div><p className="font-bold">Keep your library on-device</p><p className="mt-1 text-sm text-zinc-500">Enable persistent storage so iOS and mobile browsers are less likely to clear your compressed swatches.</p></div><Button tone="outline" size="sm" onClick={() => void enableStorage()}>Enable storage</Button></motion.section> : null}
 
-        <section className="grid gap-4"><div className="flex items-end justify-between gap-4"><div><SectionLabel>Material library</SectionLabel><h2 className="mt-2 text-2xl font-black tracking-[-0.05em]">Your finish catalog</h2></div>{aiNotice ? <div className="flex items-center gap-2 text-xs font-bold text-zinc-500"><Sparkles size={14} /> {aiNotice}</div> : null}</div><FilterBar query={filterText} isAiLoading={isAiLoading} hasApiKey={Boolean(groqApiKey)} onQueryChange={setFilterText} onSubmit={() => void runFilter(filterText)} onQuickFilter={(value) => void runFilter(value)} onClear={clearFilters} /></section>
+        <section className="grid gap-4"><div><SectionLabel>Material library</SectionLabel><h2 className="mt-2 text-2xl font-black tracking-[-0.05em]">Your finish catalog</h2></div><FilterBar query={filterText} onQueryChange={setFilterText} onSubmit={() => runFilter(filterText)} onQuickFilter={runFilter} onClear={clearFilters} /></section>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading ? Array.from({ length: 3 }).map((_, index) => <div key={index} className="aspect-[1.2] animate-pulse rounded-[1.6rem] border border-line bg-white/70" />) : null}

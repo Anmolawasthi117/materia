@@ -1,4 +1,4 @@
-import { ArrowUpRight, Box, Edit3 } from 'lucide-react';
+import { ArrowUpRight, Box, Edit3, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Material } from '../types';
 import { formatCurrency, formatNumber, toSquareFeet } from '../lib/calc';
@@ -33,7 +33,11 @@ export function MaterialCard({ material, index, onOpen, onEdit }: MaterialCardPr
           <div><p className="text-sm font-black tracking-[-0.02em]">{material.sku}</p><p className="mt-1 text-sm text-zinc-500">{material.finish}</p></div>
           <p className="text-right text-[11px] font-semibold leading-5 text-zinc-400">{formatNumber(panelAreaSqFt, 2)} sq ft<br />per {pieceLabel.toLowerCase()}</p>
         </div>
-        <div className="flex gap-2"><Button tone="outline" size="sm" className="min-w-0 flex-1 justify-between" onClick={onOpen}>Open quotation studio <ArrowUpRight size={16} /></Button><Button tone="quiet" size="sm" aria-label={`Edit ${material.sku}`} onClick={onEdit}><Edit3 size={16} /></Button></div>
+        <Button tone="outline" size="sm" className="w-full justify-between" onClick={onOpen}>Open quotation studio <ArrowUpRight size={16} /></Button>
+        <div className="flex gap-2">
+          {material.previewUrl ? <a href={material.previewUrl} target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center justify-between rounded-xl border border-line px-3 text-sm font-bold transition-colors hover:bg-paper">View 360 preview <ExternalLink size={16} /></a> : <span className="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-dashed border-line px-3 text-xs font-semibold text-zinc-400">No 360 preview added</span>}
+          <Button tone="quiet" size="sm" aria-label={`Edit ${material.sku}`} onClick={onEdit}><Edit3 size={16} /></Button>
+        </div>
       </div>
     </motion.article>
   );

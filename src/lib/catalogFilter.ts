@@ -1,7 +1,5 @@
 import type { CatalogFilter, Material } from '../types';
 
-const GROQ_MODEL = import.meta.env.VITE_GROQ_MODEL || 'qwen/qwen3.6-27b';
-
 const EMPTY_FILTER: CatalogFilter = {
   keywords: [],
   categories: [],
@@ -18,7 +16,7 @@ function parseMoney(query: string): number | null {
   return match ? Number(match[1].replace(/,/g, '')) : null;
 }
 
-/** Build a useful local filter when no Groq key is configured or the request fails. */
+/** Build a useful local filter for common categories, finishes, and price ranges. */
 export function localCatalogFilter(query: string): CatalogFilter {
   const normalized = query.toLowerCase();
   const price = parseMoney(normalized);
@@ -44,55 +42,6 @@ export function localCatalogFilter(query: string): CatalogFilter {
     minPrice: /over|above|more than/.test(normalized) ? price : null,
     sortBy: /cheap|lowest|low price/.test(normalized) ? 'price' : null,
     sortOrder: /expensive|highest|high price/.test(normalized) ? 'desc' : 'asc',
-  };
-}
-
-/** Pull a JSON object out of a model response that may contain extra prose. */
-function extractJson(text: string): unknown {
-  const match = text.match(/\{[\s\S]*\}/);
-  return match ? JSON.parse(match[0]) : null;
-}
-
-/** Ask Groq to turn a natural-language query into the catalog filter schema. */
-export async function parseCatalogQueryWithGroq(apiKey: string, query: string): Promise<CatalogFilter> {
-  if (!apiKey.trim() || !query.trim()) return EMPTY_FILTER;
-
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey.trim()}`,
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      temperature: 0,
-      messages: [
-        {
-          role: 'system',
-          content:
-            'Convert a material catalog search into JSON only. Use this exact shape: {"keywords":[],"categories":[],"finishes":[],"minPrice":null,"maxPrice":null,"sortBy":null,"sortOrder":"asc"}. Prices are numbers in INR. sortBy must be price, sku, recent, or null.',
-        },
-        { role: 'user', content: query },
-      ],
-    }),
-  });
-
-  if (!response.ok) throw new Error('Groq request failed');
-  const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  const raw = data.choices?.[0]?.message?.content ?? '';
-  const parsed = extractJson(raw) as Partial<CatalogFilter> | null;
-  if (!parsed) return localCatalogFilter(query);
-
-  return {
-    ...EMPTY_FILTER,
-    ...parsed,
-    keywords: Array.isArray(parsed.keywords) ? parsed.keywords.map(String) : [],
-    categories: Array.isArray(parsed.categories) ? parsed.categories.map(String) : [],
-    finishes: Array.isArray(parsed.finishes) ? parsed.finishes.map(String) : [],
-    minPrice: typeof parsed.minPrice === 'number' ? parsed.minPrice : null,
-    maxPrice: typeof parsed.maxPrice === 'number' ? parsed.maxPrice : null,
-    sortBy: parsed.sortBy === 'price' || parsed.sortBy === 'sku' || parsed.sortBy === 'recent' ? parsed.sortBy : null,
-    sortOrder: parsed.sortOrder === 'desc' ? 'desc' : 'asc',
   };
 }
 

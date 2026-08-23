@@ -22,6 +22,7 @@ const INITIAL_FORM = {
   dimensionUnit: 'ft' as DimensionUnit,
   sheetPrice: 3000,
   imageDataUrl: '',
+  previewUrl: '',
   notes: '',
 };
 
@@ -55,6 +56,7 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
       dimensionUnit: 'ft',
       sheetPrice: material.sheetPrice,
       imageDataUrl: material.imageDataUrl,
+      previewUrl: material.previewUrl ?? '',
       notes: material.notes,
     } : INITIAL_FORM);
     setError('');
@@ -93,6 +95,7 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
         heightMm: toMillimeters(form.height, form.dimensionUnit),
         sheetPrice: form.sheetPrice,
         imageDataUrl: form.imageDataUrl,
+        previewUrl: form.previewUrl.trim(),
         notes: form.notes,
       };
       if (material) await updateMaterial(material.id, draft);
@@ -129,6 +132,7 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
           <Field label="Category"><Select value={form.category} onChange={(event) => update('category', event.target.value)}><option>Laminate</option><option>Veneer</option><option>Acrylic</option><option>HDHMR</option><option>Plywood</option><option>Ceramic tile</option><option>Porcelain tile</option><option>Stone tile</option><option>Other</option></Select></Field>
           <Field label="Finish"><Input value={form.finish} onChange={(event) => update('finish', event.target.value)} placeholder="e.g. Smoked oak matte" /></Field>
           <Field label={`${pieceLabel} price`} hint="INR / piece"><Input type="number" min="0" value={form.sheetPrice} onChange={(event) => update('sheetPrice', Number(event.target.value))} /></Field>
+          <Field label="360 preview URL" hint="Optional"><Input type="url" value={form.previewUrl} onChange={(event) => update('previewUrl', event.target.value)} placeholder="https://your-preview-link.com" /></Field>
           <div />
           <Field label={`${pieceLabel} width`}><div className="flex gap-2"><Input type="number" min="0" value={form.width} onChange={(event) => update('width', Number(event.target.value))} /><Select aria-label={`${pieceLabel} width unit`} value={form.dimensionUnit} onChange={(event) => update('dimensionUnit', event.target.value as DimensionUnit)} className="w-28 shrink-0 px-3">{USER_DIMENSION_UNITS.map((unit) => <option key={unit.value} value={unit.value}>{unit.label}</option>)}</Select></div></Field>
           <Field label={`${pieceLabel} height`}><div className="flex gap-2"><Input type="number" min="0" value={form.height} onChange={(event) => update('height', Number(event.target.value))} /><Select aria-label={`${pieceLabel} height unit`} value={form.dimensionUnit} onChange={(event) => update('dimensionUnit', event.target.value as DimensionUnit)} className="w-28 shrink-0 px-3">{USER_DIMENSION_UNITS.map((unit) => <option key={unit.value} value={unit.value}>{unit.label}</option>)}</Select></div></Field>

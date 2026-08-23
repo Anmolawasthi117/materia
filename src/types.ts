@@ -11,6 +11,7 @@ export interface Material {
   heightMm: number;
   sheetPrice: number;
   imageDataUrl: string;
+  previewUrl: string;
   notes: string;
   createdAt: number;
   updatedAt: number;
@@ -61,8 +62,5 @@ export interface WorkspacePayload {
   exportedAt: string;
   materials: Material[];
   sessions: QuoteSession[];
-  settings?: {
-    groqApiKey?: string;
-    preferredUnit?: DimensionUnit;
-  };
+  settings?: { preferredUnit?: DimensionUnit };
 }
