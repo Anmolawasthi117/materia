@@ -2,6 +2,7 @@ import { Camera, ImagePlus, LoaderCircle, Save, Trash2 } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { fromMillimeters, toMillimeters, toSquareFeet } from '../lib/calc';
 import { compressMaterialImage } from '../lib/image';
+import { isSafeExternalUrl } from '../lib/url';
 import { useMaterialStore } from '../store/materialStore';
 import type { DimensionUnit, Material, MaterialType } from '../types';
 import { BottomSheet, Button, Field, Input, Select, Textarea } from './ui';
@@ -82,6 +83,10 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
     }
     if (form.width <= 0 || form.height <= 0) {
       setError(`${pieceLabel} width and height must be greater than zero.`);
+      return;
+    }
+    if (form.previewUrl.trim() && !isSafeExternalUrl(form.previewUrl)) {
+      setError('Use a complete 360 preview link beginning with http:// or https://.');
       return;
     }
     setIsSaving(true);

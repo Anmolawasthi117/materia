@@ -1,33 +1,56 @@
 # Materia
 
-Materia is a mobile-first Progressive Web App for interior designers who need to maintain a material library and produce fast panel and tile quotations while working on site.
+Materia is a mobile-first, offline-first PWA for interior designers. It combines a local material library with a transparent panel and tile quotation calculator, so designers can capture finishes, measure walls, prepare pricing, and share quotations from the job site.
 
-The application is intentionally offline-first. Materials, compressed swatch images, and saved quotation sessions are stored in the browser with IndexedDB through Dexie.js. No account or backend is required for the core workflow.
+## What It Does
 
-## Product Flow
+- Stores materials, compressed images, 360 preview links, and quotation sessions locally in IndexedDB.
+- Supports panels and tiles with material-specific dimensions and prices.
+- Accepts wall measurements in feet, inches, or metres and displays area in square feet.
+- Calculates the required quantity using the configured wall area and material area.
+- Adds one fixed labour charge for the complete fitting, not a labour charge per panel or tile.
+- Exports the complete workspace as portable JSON, including locally stored images.
+- Exports a readable quotation text file and shares it through the device share sheet or clipboard.
+- Works without an account or a network connection after the app shell has loaded.
 
-1. Open the app and optionally enable persistent browser storage.
-2. Add a material by photographing or selecting a swatch image.
-3. Enter the SKU, category, finish, sheet dimensions, price, and notes.
-4. Browse the material library through the bento grid.
-5. Search the catalog with quick filters or an on-device text search.
-6. Open a material in Quotation Studio.
-7. Enter wall dimensions, wall count, and one fixed labour cost for the overall fitting. Width and height can use different units.
-8. Save the quotation session locally or export the full workspace as JSON.
+## Calculation Formula
+
+Materia keeps the calculation deterministic and visible to the user:
+
+```text
+wallArea = wallWidth x wallHeight x numberOfWalls
+pieceArea = materialWidth x materialHeight
+quantity = ceil(wallArea / pieceArea)
+materialCost = quantity x materialPrice
+grandTotal = materialCost + fixedOverallLabour
+```
+
+Linear inputs are normalized to millimetres internally. The result is displayed in square feet:
+
+```text
+squareFeet = squareMetres x 10.7639104167
+```
+
+The core formula intentionally excludes cut allowance, taxes, transport, openings, edge finishing, and other optional extras. These should be confirmed separately with the client.
 
 ## Technology
 
-- React 18 with TypeScript
-- Vite for development and production bundling
-- Tailwind CSS for the visual system
-- Zustand for client-side UI and settings state
-- Dexie.js for IndexedDB persistence
-- Framer Motion for sheets, cards, and button micro-interactions
-- browser-image-compression for WebP image compression
-- lucide-react for icons
-- React Router for the application route shell
+- React 18 and TypeScript
+- Vite
+- Tailwind CSS
+- Zustand
+- Dexie.js and IndexedDB
+- Framer Motion
+- browser-image-compression
+- lucide-react
+- React Router
 
-## Getting Started
+## Local Development
+
+Requirements:
+
+- Node.js 18 or newer
+- npm
 
 Install dependencies:
 
@@ -53,160 +76,129 @@ Preview the production build locally:
 npm run preview
 ```
 
-The production build is emitted to `dist/`.
+The production output is generated in `dist/`. The project currently requires no environment variables. `.env` is ignored and `.env.example` is included as a setup reference.
+
+## Vercel Deployment
+
+Materia is configured for Vercel's standard Vite deployment flow.
+
+### Deploy from GitHub
+
+1. Push the repository to GitHub.
+2. In Vercel, select **Add New Project**.
+3. Import the Materia repository.
+4. Confirm these settings:
+
+```text
+Framework preset: Vite
+Build command: npm run build
+Output directory: dist
+Install command: npm install
+```
+
+5. Select **Deploy**.
+
+The included `vercel.json` keeps client-side routes working if additional routes are added later. No Vercel environment variables are required for the current feature set.
+
+### Post-deployment checklist
+
+- Open the deployed URL in a private browser window.
+- Add a test material and upload an image.
+- Open the image preview and verify the 360 preview link opens in a new tab.
+- Create a quotation and confirm the displayed formula and grand total.
+- Test **Export quote**, **Share quote**, and workspace JSON export.
+- Install the PWA on a mobile device and test it once offline.
+- Confirm that refreshing the root URL still loads the application.
+
+## User Workflow
+
+1. Open Materia and optionally enable persistent storage.
+2. Add a panel or tile by photographing a swatch or selecting an image.
+3. Enter the SKU, category, finish, dimensions, price, optional 360 preview URL, and notes.
+4. Browse the responsive material library and use on-device search or quick filters.
+5. Open Quotation Studio from a material card.
+6. Enter wall width, wall height, number of walls, and fixed overall fitting labour.
+7. Review the transparent formula and cost breakdown.
+8. Export or share the quotation.
+9. Export the full workspace when moving to another device or creating a backup.
 
 ## Project Structure
 
 ```text
 src/
   components/
-    CalcSheet.tsx       Quotation calculator bottom sheet
-    FilterBar.tsx       On-device search input and quick filters
-    MaterialCard.tsx    Material library card and edit action
-    MaterialSheet.tsx   Material intake, edit, and image upload sheet
-    SettingsSheet.tsx   Storage, import, and export sheet
-    Workspace.tsx       Main responsive bento-grid workspace
-    ui.tsx              Shared buttons, fields, pills, and sheet primitive
+    CalcSheet.tsx       Quotation calculator and export/share actions
+    FilterBar.tsx       On-device search and quick filters
+    MaterialCard.tsx    Material card, image preview, and 360 link
+    MaterialSheet.tsx   Add/edit material form and image upload
+    SettingsSheet.tsx   Storage, import, and export controls
+    Workspace.tsx       Main bento-grid workspace
+    ui.tsx              Shared UI primitives
   db/
-    index.ts            Dexie database and IndexedDB table definitions
+    index.ts            Dexie database and table definitions
   lib/
-    calc.ts             Pure unit conversion and quotation calculations
-    catalogFilter.ts    Local filtering and catalog sorting
-    image.ts            Client-side WebP compression pipeline
-    pwa.ts              Persistent storage and service worker helpers
-    workspace.ts        JSON workspace export/import helpers
+    calc.ts             Unit conversion and quotation mathematics
+    catalogFilter.ts    Local catalog filtering and sorting
+    image.ts            Client-side image compression
+    pwa.ts              Persistent storage and service-worker helpers
+    quote.ts            Quote text generation and download
+    url.ts              External preview URL validation
+    workspace.ts        Workspace JSON import and export
   store/
-    calcStore.ts        Calculator inputs and saved quotation sessions
-    materialStore.ts    Material records and catalog filters
-    settingsStore.ts    Persisted local settings
-  types.ts              Shared domain types
-  App.tsx               React Router entry point
-  main.tsx              React bootstrap and service worker registration
-  styles.css            Global CSS and mobile interaction rules
+    calcStore.ts        Calculator state and saved quotations
+    materialStore.ts    Material records and catalog state
+    settingsStore.ts    Persistent local settings
+  types.ts              Shared TypeScript domain types
 public/
   manifest.webmanifest  PWA metadata
   sw.js                 Offline app-shell service worker
+vercel.json              SPA rewrite configuration
 ```
 
-## State and Storage Model
+## Storage and Privacy
 
-### Zustand stores
+Materia is zero-auth and local-first:
 
-`useMaterialStore` mirrors the material table in memory and owns catalog filters and the active material.
+- Material records and quotation sessions stay in the browser's IndexedDB.
+- Compressed images are stored as data URLs in the local database.
+- Workspace export files contain the stored records and images, so treat them as private project files.
+- No application backend or remote database is required.
+- Clearing browser data can remove the local workspace. Use workspace export for backup.
 
-`useCalcStore` owns the current quotation inputs, selected material, and saved quotation sessions.
+The existing internal database name is retained for compatibility with earlier StudioCalc data. This does not affect the user-facing Materia brand.
 
-`useSettingsStore` uses Zustand persistence with local storage for persistent-storage status and preferred unit.
-
-### Dexie tables
-
-The database currently remains named `studiocalc-db` internally to preserve existing user data during the Materia rebrand. It contains:
-
-- `materials`: SKU, category, finish, dimensions, price, notes, timestamps, and compressed image data URL.
-- `sessions`: material ID, calculator inputs, calculated result, title, and timestamps.
-
-The first empty launch seeds three example materials so the interface is useful before the first upload. The seed records are only created when the materials table is empty.
-
-## Image Pipeline
-
-Material images are passed through `compressMaterialImage` before being stored:
-
-- Maximum target size: 0.15 MB
-- Output type: WebP
-- Maximum dimension: 1600 pixels
-- Web Worker enabled when supported
-- Data URL stored directly in IndexedDB for simple offline rendering and export
-
-The upload field uses `capture="environment"` on mobile browsers, allowing a camera-first flow while still supporting normal file selection.
-
-## Quotation Mathematics
-
-All linear calculator inputs are converted to millimetres before calculation. Width and height can be entered in different units, such as width in `ft` and height in `meter`. Materia normalizes each value independently, calculates the total wall area, and displays the result in square feet.
-
-Square feet is an area output, not a linear input. The app accepts `ft`, `inch`, or `meter` for width and height, then converts the resulting area to `sq ft` automatically. Millimetres remain an internal storage unit for catalog dimensions and precision.
-
-```text
-wallAreaSqMm = roomLengthMm * roomHeightMm * wallCount
-panelAreaSqMm = materialHeightMm * materialWidthMm
-pieceCount = ceil(wallAreaSqMm / panelAreaSqMm)
-materialTotal = pieceCount * piecePrice
-grandTotal = materialTotal + laborCostOverall
-wallAreaSqFt = wallAreaSqMm / 1,000,000 * 10.7639104167
-panelAreaSqFt = panelAreaSqMm / 1,000,000 * 10.7639104167
-```
-
-The cost breakdown is:
-
-```text
-materialCost = pieceCount * material.sheetPrice
-laborCost = laborCostOverall
-grandTotal = materialCost + laborCost
-```
-
-`ceil` is used instead of `floor` because a partial panel cannot be ordered as a complete panel. Cut allowance, HDHMR, edge finishing, transport, tax, and other optional extras are intentionally not included in this core quotation formula.
-
-## Workspace Portability
-
-Export creates a file named like:
-
-```text
-materia-workspace-2026-08-23.json
-```
-
-The exported JSON contains:
-
-```ts
-{
-  version: 1,
-  exportedAt: string,
-  materials: Material[],
-  sessions: QuoteSession[],
-  settings?: { preferredUnit?: DimensionUnit }
-}
-```
-
-Import validates the version and record arrays, then replaces both Dexie tables inside one read-write transaction. Images remain portable because they are stored as compressed data URLs.
-
-## PWA Behavior
+## PWA Notes
 
 - `public/manifest.webmanifest` enables standalone installation.
-- `viewport-fit=cover` supports iOS safe-area layouts.
-- `public/sw.js` caches the app shell and serves cached assets when offline.
-- `requestPersistentStorage` calls the browser Storage API when available.
-- The global CSS prevents accidental zooming and text selection while keeping form fields selectable.
+- `viewport-fit=cover` supports mobile safe areas.
+- The service worker checks for a fresh document on navigation and falls back to the cached application shell when offline.
+- Persistent storage is requested through the browser Storage API when supported.
+- HTTPS is required for service workers and persistent storage in production. Vercel provides HTTPS by default.
 
-For a deployed PWA, serve the app over HTTPS. Service workers and persistent storage are restricted in insecure contexts except for localhost development.
+## Seed Data
 
-## Design Decisions
+An empty database is populated with sample veneer, acrylic, laminate, HDHMR, porcelain tile, ceramic tile, and stone tile records. Seed data is created only when the materials table is empty, so existing user libraries are not modified automatically.
 
-- Bottom sheets are used instead of desktop-style modal dialogs so the main catalog remains visually anchored on mobile.
-- The visual system uses paper backgrounds, structural borders, crisp black typography, and restrained shadows rather than a dark SaaS dashboard.
-- Motion is concentrated in high-value interactions: sheet transitions, card entry, button spring presses, and filter state changes.
-- Material images are stored locally so the core catalog remains available without network access.
+## Data Compatibility
 
-## Adding Features
+When changing persisted material or quotation fields:
 
-When adding a domain feature:
+1. Update the shared type in `src/types.ts`.
+2. Provide a fallback for older records when reading the field.
+3. Add a Dexie database version if the schema or indexes change.
+4. Test workspace export and import with an older JSON file.
 
-1. Add or update the shared type in `src/types.ts`.
-2. Update the Dexie schema in `src/db/index.ts` with a new database version if persistence changes.
-3. Keep reusable calculations in a pure function under `src/lib`.
-4. Keep durable state in the relevant Zustand store.
-5. Use a sheet or composed workspace section for UI rather than introducing a separate modal pattern.
-6. Add a comment to each new library helper explaining its responsibility.
-7. Run `npm run build` before pushing.
+## Quality Checks
 
-## Push-Ready Checklist
+Before pushing or deploying:
 
-- `.env` is ignored and `.env.example` documents that no environment key is currently required.
-- `node_modules/`, `dist/`, logs, editor files, and TypeScript build metadata are ignored.
-- The app builds with `npm run build`.
-- The service worker and manifest live in `public/` and are copied into `dist/` during build.
-- No authentication or remote database is required for the core workflow.
+```bash
+npm run build
+git diff --check
+```
 
-## Current Limitations
+There is currently no automated unit-test suite. The production build runs TypeScript validation and Vite bundling. The main remaining calculation limitation is that quantity is area-based; sheet nesting and cut-plan optimization are not modeled.
 
-- There is no automated unit-test suite yet.
-- The service worker uses a simple cache-first strategy rather than a versioned runtime asset manifest.
-- Quotation math is area-based; sheet nesting and cut-plan optimization are not modeled.
+## License
 
+See [LICENSE](LICENSE).

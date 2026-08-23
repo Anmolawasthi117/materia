@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Material } from '../types';
 import { formatCurrency, formatNumber, toSquareFeet } from '../lib/calc';
+import { isSafeExternalUrl } from '../lib/url';
 import { Button, cn } from './ui';
 
 interface MaterialCardProps {
@@ -17,6 +18,7 @@ export function MaterialCard({ material, index, onOpen, onEdit }: MaterialCardPr
   const [isImagePreviewOpen, setImagePreviewOpen] = useState(false);
   const panelAreaSqFt = toSquareFeet((material.widthMm * material.heightMm) / 1_000_000);
   const pieceLabel = material.materialType === 'tile' ? 'Tile' : 'Panel';
+  const hasPreviewUrl = isSafeExternalUrl(material.previewUrl ?? '');
 
   return (
     <motion.article
@@ -39,7 +41,7 @@ export function MaterialCard({ material, index, onOpen, onEdit }: MaterialCardPr
         </div>
         <Button tone="outline" size="sm" className="w-full justify-between" onClick={onOpen}>Open quotation studio <ArrowUpRight size={16} /></Button>
         <div className="flex gap-2">
-          {material.previewUrl ? <a href={material.previewUrl} target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center justify-between rounded-xl border border-line px-3 text-sm font-bold transition-colors hover:bg-paper">View 360 preview <ExternalLink size={16} /></a> : <span className="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-dashed border-line px-3 text-xs font-semibold text-zinc-400">No 360 preview added</span>}
+          {hasPreviewUrl ? <a href={material.previewUrl} target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center justify-between rounded-xl border border-line px-3 text-sm font-bold transition-colors hover:bg-paper">View 360 preview <ExternalLink size={16} /></a> : <span className="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-dashed border-line px-3 text-xs font-semibold text-zinc-400">No 360 preview added</span>}
           <Button tone="quiet" size="sm" aria-label={`Edit ${material.sku}`} onClick={onEdit}><Edit3 size={16} /></Button>
         </div>
       </div>
