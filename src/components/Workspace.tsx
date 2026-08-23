@@ -55,7 +55,7 @@ export function Workspace() {
   };
 
   return (
-    <div className="min-h-screen px-4 pb-8 pt-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen min-h-[100dvh] px-4 pb-8 pt-4 sm:px-6 lg:px-10">
       <main className="mx-auto grid max-w-7xl gap-5 sm:gap-6">
         <header className="safe-top flex items-center justify-between gap-4 py-2">
           <div className="flex items-center gap-3"><div className="grid size-10 place-items-center rounded-2xl bg-ink text-paper"><Boxes size={20} /></div><div><p className="text-lg font-black tracking-[-0.05em]">Materia</p><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Material intelligence</p></div></div>

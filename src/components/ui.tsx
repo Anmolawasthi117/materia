@@ -100,18 +100,18 @@ export function BottomSheet({ open, onClose, title, kicker, children, footer }: 
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 max-h-[92vh] w-full overflow-hidden rounded-t-[2rem] border border-line bg-paper shadow-soft sm:max-w-2xl sm:rounded-[2rem]"
+            className="relative z-10 max-h-[92vh] max-h-[92dvh] w-full overflow-hidden rounded-t-[2rem] border border-line bg-paper shadow-soft sm:max-w-2xl sm:rounded-[2rem]"
           >
             <div className="flex items-start justify-between gap-5 border-b border-line px-5 pb-4 pt-5 sm:px-7">
-              <div>
+              <div className="min-w-0">
                 {kicker ? <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">{kicker}</p> : null}
-                <h2 className="text-2xl font-black tracking-[-0.04em]">{title}</h2>
+                <h2 className="break-words text-2xl font-black tracking-[-0.04em]">{title}</h2>
               </div>
               <Button tone="outline" size="sm" aria-label="Close" onClick={onClose}>
                 <X size={17} />
               </Button>
             </div>
-            <div className="max-h-[calc(92vh-150px)] overflow-y-auto px-5 py-5 sm:px-7">{children}</div>
+            <div className="max-h-[calc(92vh-150px)] max-h-[calc(92dvh-150px)] overflow-y-auto px-5 py-5 sm:px-7">{children}</div>
             {footer ? <div className="safe-bottom border-t border-line bg-paper px-5 py-4 sm:px-7">{footer}</div> : null}
           </motion.section>
         </motion.div>
