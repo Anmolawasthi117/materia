@@ -1,7 +1,8 @@
-import { Calculator, Info, LoaderCircle, Ruler, Save, Trash2 } from 'lucide-react';
-import { useMemo, type ChangeEvent } from 'react';
+import { Calculator, FileDown, Info, LoaderCircle, Ruler, Share2, Trash2 } from 'lucide-react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { calculateQuote, formatCurrency, formatNumber, toSquareFeet } from '../lib/calc';
+import { buildQuoteText, downloadQuote } from '../lib/quote';
 import { useCalcStore } from '../store/calcStore';
 import { useMaterialStore } from '../store/materialStore';
 import { BottomSheet, Button, Field, Input, Pill, SectionLabel, Select } from './ui';
@@ -30,6 +31,8 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
   const setNumericField = useCalcStore((state) => state.setNumericField);
   const saveSession = useCalcStore((state) => state.saveSession);
   const isSaving = useCalcStore((state) => state.isSaving);
+  const [isSharing, setIsSharing] = useState(false);
+  const [actionNotice, setActionNotice] = useState('');
 
   const result = useMemo(() => (material ? calculateQuote(material, inputs) : null), [inputs, material]);
 
@@ -42,6 +45,35 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
   const pieceLabel = material.materialType === 'tile' ? 'tiles' : 'panels';
   const pieceSingular = material.materialType === 'tile' ? 'tile' : 'panel';
   const pricePerPiece = material.sheetPrice;
+  const quoteText = buildQuoteText(material, inputs, result);
+
+  const exportQuote = async () => {
+    setActionNotice('');
+    await saveSession(material.id, result);
+    downloadQuote(material, inputs, result);
+    setActionNotice('Quote exported and saved locally.');
+  };
+
+  const shareQuote = async () => {
+    setIsSharing(true);
+    setActionNotice('');
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Materia quotation - ${material.sku}`, text: quoteText });
+        setActionNotice('Quote ready to share.');
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(quoteText);
+        setActionNotice('Quote copied. Paste it into WhatsApp or email.');
+      } else {
+        setActionNotice('Sharing is not supported on this browser.');
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setActionNotice('Could not share the quote. Try exporting it instead.');
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   return (
     <BottomSheet
@@ -50,12 +82,15 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
       kicker="Quotation studio"
       title={material.sku}
       footer={
-        <div className="flex gap-3">
-          <Button tone="outline" size="lg" className="flex-1" onClick={onClose}>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <Button tone="outline" size="lg" className="sm:col-span-1" onClick={onClose}>
             <Trash2 size={17} /> Close
           </Button>
-          <Button size="lg" className="flex-[1.5]" disabled={isSaving} onClick={() => void saveSession(material.id, result)}>
-            {isSaving ? <LoaderCircle size={18} className="animate-spin" /> : <Save size={18} />} Save quote
+          <Button size="lg" className="sm:col-span-1" disabled={isSaving || isSharing} onClick={() => void exportQuote()}>
+            {isSaving ? <LoaderCircle size={18} className="animate-spin" /> : <FileDown size={18} />} Export quote
+          </Button>
+          <Button tone="outline" size="lg" className="sm:col-span-1" disabled={isSaving || isSharing} onClick={() => void shareQuote()}>
+            {isSharing ? <LoaderCircle size={18} className="animate-spin" /> : <Share2 size={18} />} Share quote
           </Button>
         </div>
       }
@@ -117,6 +152,7 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
           </div>
           <p className="border-t border-white/15 px-5 py-4 text-xs leading-5 text-white/55 sm:px-6">This price follows the measurements, piece price, and fixed fitting labour entered above. Confirm openings, special cuts, transport, taxes, and site conditions separately.</p>
         </section>
+        {actionNotice ? <p className="rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-zinc-700">{actionNotice}</p> : null}
       </div>
     </BottomSheet>
   );
