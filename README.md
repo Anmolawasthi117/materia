@@ -12,7 +12,7 @@ The application is intentionally offline-first. Materials, compressed swatch ima
 4. Browse the material library through the bento grid.
 5. Search with standard filters or natural language such as `glossy under INR 3000`.
 6. Open a material in Quotation Studio.
-7. Enter wall dimensions, wall count, and your custom labour cost per panel. Width and height can use different units.
+7. Enter wall dimensions, wall count, and one fixed labour cost for the overall fitting. Width and height can use different units.
 8. Save the quotation session locally or export the full workspace as JSON.
 
 ## Technology
@@ -146,8 +146,8 @@ Square feet is an area output, not a linear input. The app accepts `ft`, `inch`,
 wallAreaSqMm = roomLengthMm * roomHeightMm * wallCount
 panelAreaSqMm = materialHeightMm * materialWidthMm
 pieceCount = ceil(wallAreaSqMm / panelAreaSqMm)
-pricePerPiece = piecePrice + laborRatePerPanel
-grandTotal = pieceCount * pricePerPiece
+materialTotal = pieceCount * piecePrice
+grandTotal = materialTotal + laborCostOverall
 wallAreaSqFt = wallAreaSqMm / 1,000,000 * 10.7639104167
 panelAreaSqFt = panelAreaSqMm / 1,000,000 * 10.7639104167
 ```
@@ -156,7 +156,7 @@ The cost breakdown is:
 
 ```text
 materialCost = pieceCount * material.sheetPrice
-laborCost = pieceCount * laborRatePerPanel
+laborCost = laborCostOverall
 grandTotal = materialCost + laborCost
 ```
 

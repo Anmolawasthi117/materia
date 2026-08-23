@@ -23,7 +23,7 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
     roomLength: state.roomLength,
     roomHeight: state.roomHeight,
     wallCount: state.wallCount,
-    laborRatePerPanel: state.laborRatePerPanel,
+    laborCostOverall: state.laborCostOverall,
   })));
   const setUnit = useCalcStore((state) => state.setUnit);
   const setDimensionUnit = useCalcStore((state) => state.setDimensionUnit);
@@ -41,7 +41,7 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
   const heightUnitLabel = inputs.heightUnit === 'in' ? 'inches' : inputs.heightUnit === 'm' ? 'meters' : 'feet';
   const pieceLabel = material.materialType === 'tile' ? 'tiles' : 'panels';
   const pieceSingular = material.materialType === 'tile' ? 'tile' : 'panel';
-  const pricePerPanel = material.sheetPrice + inputs.laborRatePerPanel;
+  const pricePerPiece = material.sheetPrice;
 
   return (
     <BottomSheet
@@ -65,7 +65,7 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
           <img src={material.imageDataUrl} alt="" className="size-14 rounded-xl object-cover" />
           <div className="min-w-0">
             <p className="truncate font-bold">{material.finish}</p>
-            <p className="mt-1 text-xs text-zinc-500">{material.category} - {formatCurrency(material.sheetPrice)} panel price</p>
+            <p className="mt-1 text-xs text-zinc-500">{material.category} - {formatCurrency(material.sheetPrice)} {pieceSingular.toLowerCase()} price</p>
           </div>
           <div className="ml-auto rounded-full bg-paper p-2"><Calculator size={18} /></div>
         </div>
@@ -85,8 +85,8 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
         </section>
 
         <section className="grid gap-4 rounded-[1.5rem] border border-line bg-white p-4 sm:p-5">
-          <div className="flex items-start gap-3"><div className="rounded-xl bg-paper p-2"><Info size={17} /></div><div><SectionLabel>Pricing inputs</SectionLabel><p className="mt-1 text-sm text-zinc-500">Panel price comes from the material. You control the labour price per panel.</p></div></div>
-          <Field label="Labour cost per panel" hint="INR"><Input type="number" min="0" value={inputs.laborRatePerPanel} onChange={numeric('laborRatePerPanel')} /></Field>
+          <div className="flex items-start gap-3"><div className="rounded-xl bg-paper p-2"><Info size={17} /></div><div><SectionLabel>Pricing inputs</SectionLabel><p className="mt-1 text-sm text-zinc-500">Material price is multiplied by quantity. Labour is one fixed charge for the complete fitting.</p></div></div>
+          <Field label="Overall fitting labour" hint="INR"><Input type="number" min="0" value={inputs.laborCostOverall} onChange={numeric('laborCostOverall')} /></Field>
         </section>
 
         <details open className="overflow-hidden rounded-[1.5rem] border border-line bg-[#ebe4d9]">
@@ -99,8 +99,9 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
             <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">1. Total wall area</p><p className="text-xs leading-5 text-zinc-500">{inputs.roomHeight} {heightUnitLabel} x {inputs.roomLength} {widthUnitLabel} x {inputs.wallCount} wall{inputs.wallCount === 1 ? '' : 's'}</p></div><span className="text-sm font-black">{formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft</span></div>
             <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">2. Area covered by one {pieceSingular}</p><p className="text-xs leading-5 text-zinc-500">{material.heightMm} mm x {material.widthMm} mm</p></div><span className="text-right text-sm font-black">{formatNumber(toSquareFeet(result.panelAreaSqM), 2)} sq ft</span></div>
             <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">3. {pieceLabel} required</p><p className="text-xs leading-5 text-zinc-500">Wall area divided by piece area, rounded up to a whole {pieceSingular}</p></div><span className="text-sm font-black">{result.pieceCount} {pieceLabel}</span></div>
-            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">4. Price per {pieceSingular}</p><p className="text-xs leading-5 text-zinc-500">Material price {formatCurrency(material.sheetPrice)} + labour {formatCurrency(inputs.laborRatePerPanel)}</p></div><span className="text-sm font-black">{formatCurrency(pricePerPanel)}</span></div>
-            <div className="rounded-xl bg-white/70 px-3 py-3 text-xs leading-5 text-zinc-600">Final price = number of panels x (panel price + labour cost per panel). No cut allowance or optional extras are included.</div>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">4. Material price per {pieceSingular}</p><p className="text-xs leading-5 text-zinc-500">{result.pieceCount} {pieceLabel} x {formatCurrency(material.sheetPrice)}</p></div><span className="text-sm font-black">{formatCurrency(pricePerPiece)}</span></div>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:items-start"><div><p className="text-sm font-bold">5. Add overall fitting labour</p><p className="text-xs leading-5 text-zinc-500">One fixed labour charge for this quotation</p></div><span className="text-sm font-black">{formatCurrency(inputs.laborCostOverall)}</span></div>
+            <div className="rounded-xl bg-white/70 px-3 py-3 text-xs leading-5 text-zinc-600">Final price = material quantity x material price, then add the fixed overall fitting labour. Labour is not multiplied by the number of {pieceLabel}.</div>
           </div>
         </details>
 
@@ -108,13 +109,13 @@ export function CalcSheet({ open, onClose }: CalcSheetProps) {
           <div className="grid gap-4 border-b border-white/15 p-5 sm:p-6">
             <div className="flex items-center justify-between"><div><SectionLabel>Final {pieceSingular} quotation</SectionLabel><p className="mt-1 text-sm text-white/60">Your material and labour total.</p></div><span className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold">{result.pieceCount} {pieceLabel}</span></div>
             <div className="text-4xl font-black tracking-[-0.06em]">{formatCurrency(result.grandTotal)}</div>
-            <p className="text-xs text-white/60">{formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft wall area - {formatCurrency(pricePerPanel)} per {pieceSingular}</p>
+            <p className="text-xs text-white/60">{formatNumber(toSquareFeet(result.wallAreaSqM), 2)} sq ft wall area - fixed fitting labour included</p>
           </div>
           <div className="grid gap-3 p-5 text-sm sm:p-6">
             <div className="flex justify-between gap-4"><span className="text-white/60">{pieceSingular} material ({result.pieceCount} x {formatCurrency(material.sheetPrice)})</span><span className="font-bold">{formatCurrency(result.materialCost)}</span></div>
-            <div className="flex justify-between gap-4"><span className="text-white/60">{pieceSingular} labour ({result.pieceCount} x {formatCurrency(inputs.laborRatePerPanel)})</span><span className="font-bold">{formatCurrency(result.laborCost)}</span></div>
+            <div className="flex justify-between gap-4"><span className="text-white/60">Overall fitting labour</span><span className="font-bold">{formatCurrency(result.laborCost)}</span></div>
           </div>
-          <p className="border-t border-white/15 px-5 py-4 text-xs leading-5 text-white/55 sm:px-6">This price follows the measurements, panel price, and labour rate entered above. Confirm openings, special cuts, transport, taxes, and site conditions separately.</p>
+          <p className="border-t border-white/15 px-5 py-4 text-xs leading-5 text-white/55 sm:px-6">This price follows the measurements, piece price, and fixed fitting labour entered above. Confirm openings, special cuts, transport, taxes, and site conditions separately.</p>
         </section>
       </div>
     </BottomSheet>

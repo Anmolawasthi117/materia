@@ -12,7 +12,7 @@ interface CalcState extends CalcInputs {
   setSelectedMaterialId: (id: string | null) => void;
   setUnit: (unit: DimensionUnit) => void;
   setDimensionUnit: (field: 'widthUnit' | 'heightUnit', unit: DimensionUnit) => void;
-  setNumericField: (field: 'roomLength' | 'roomHeight' | 'wallCount' | 'laborRatePerPanel', value: number) => void;
+  setNumericField: (field: 'roomLength' | 'roomHeight' | 'wallCount' | 'laborCostOverall', value: number) => void;
   loadSessions: () => Promise<void>;
   saveSession: (materialId: string, result: QuoteResult) => Promise<void>;
 }
@@ -25,7 +25,7 @@ export const useCalcStore = create<CalcState>((set, get) => ({
   roomLength: 12,
   roomHeight: 9,
   wallCount: 1,
-  laborRatePerPanel: 650,
+  laborCostOverall: 650,
   sessions: [],
   isSaving: false,
 
@@ -54,7 +54,7 @@ export const useCalcStore = create<CalcState>((set, get) => ({
         wallCount: state.wallCount,
         widthUnit: state.widthUnit,
         heightUnit: state.heightUnit,
-        laborRatePerPanel: state.laborRatePerPanel,
+        laborCostOverall: state.laborCostOverall,
       },
       result,
       createdAt: now,

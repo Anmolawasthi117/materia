@@ -24,7 +24,7 @@ export interface CalcInputs {
   wallCount: number;
   widthUnit: DimensionUnit;
   heightUnit: DimensionUnit;
-  laborRatePerPanel: number;
+  laborCostOverall: number;
 }
 
 export interface QuoteResult {

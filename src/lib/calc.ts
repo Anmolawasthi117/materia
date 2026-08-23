@@ -35,7 +35,7 @@ export function calculateQuote(material: Material, inputs: CalcInputs): QuoteRes
   const panelAreaSqMm = panelWidthMm * panelHeightMm;
   const pieceCount = panelAreaSqMm > 0 ? Math.ceil(wallAreaSqMm / panelAreaSqMm) : 0;
   const materialCost = pieceCount * Math.max(0, material.sheetPrice);
-  const laborCost = pieceCount * Math.max(0, inputs.laborRatePerPanel);
+  const laborCost = Math.max(0, inputs.laborCostOverall);
 
   return {
     wallAreaSqM: wallAreaSqMm / 1_000_000,
