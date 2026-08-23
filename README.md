@@ -171,6 +171,7 @@ The existing internal database name is retained for compatibility with earlier S
 
 - `public/manifest.webmanifest` enables standalone installation.
 - `viewport-fit=cover` supports mobile safe areas.
+- Apple standalone metadata and an Apple touch icon are included for Home Screen installation.
 - The service worker checks for a fresh document on navigation and falls back to the cached application shell when offline.
 - Persistent storage is requested through the browser Storage API when supported.
 - HTTPS is required for service workers and persistent storage in production. Vercel provides HTTPS by default.
