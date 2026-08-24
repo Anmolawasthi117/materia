@@ -126,9 +126,9 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
     <BottomSheet open={open} onClose={onClose} kicker="Material library" title={isEditing ? `Edit ${pieceLabel.toLowerCase()}` : `Add a ${pieceLabel.toLowerCase()}`} footer={<Button size="lg" className="w-full" onClick={() => void save()} disabled={isSaving}>{isSaving ? <LoaderCircle size={18} className="animate-spin" /> : <Save size={18} />} {isEditing ? 'Save changes' : 'Save to library'}</Button>}>
       <div className="grid gap-5">
         <label className="group relative grid min-h-44 cursor-pointer place-items-center overflow-hidden rounded-[1.6rem] border border-dashed border-line bg-white text-center">
-          {form.imageDataUrl ? <img src={form.imageDataUrl} alt="Material preview" className="absolute inset-0 h-full w-full object-cover" /> : <div className="grid justify-items-center gap-3 px-8"><div className="flex size-14 items-center justify-center rounded-full bg-paper text-ink"><Camera size={24} /></div><div><p className="font-bold">Photograph the {pieceLabel.toLowerCase()}</p><p className="mt-1 text-xs text-zinc-500">Compressed to WebP under 150KB</p></div></div>}
+          {form.imageDataUrl ? <img src={form.imageDataUrl} alt="Material preview" className="absolute inset-0 h-full w-full object-cover" /> : <div className="grid justify-items-center gap-3 px-8"><div className="flex size-14 items-center justify-center rounded-full bg-paper text-ink"><Camera size={24} /></div><div><p className="font-bold">Add a photo of the {pieceLabel.toLowerCase()}</p><p className="mt-1 text-xs text-zinc-500">Take a photo or choose one from your files · Compressed to WebP under 150KB</p></div></div>}
           <div className="absolute bottom-3 right-3 rounded-full bg-white/90 p-2 text-ink shadow-sm"><ImagePlus size={16} /></div>
-          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => void onFileChange(event)} />
+          <input type="file" accept="image/*" className="sr-only" onChange={(event) => void onFileChange(event)} />
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
