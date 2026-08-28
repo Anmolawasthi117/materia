@@ -1,5 +1,5 @@
 import { Camera, ImagePlus, LoaderCircle, Save, Trash2 } from 'lucide-react';
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { fromMillimeters, toMillimeters, toSquareFeet } from '../lib/calc';
 import { compressMaterialImage } from '../lib/image';
 import { isSafeExternalUrl } from '../lib/url';
@@ -42,6 +42,7 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState('');
   const isEditing = Boolean(material);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const pieceLabel = form.materialType === 'tile' ? 'Tile' : 'Panel';
   const panelAreaSqFt = toSquareFeet((toMillimeters(form.width, form.dimensionUnit) * toMillimeters(form.height, form.dimensionUnit)) / 1_000_000);
 
@@ -125,11 +126,49 @@ export function MaterialSheet({ open, onClose, material = null }: MaterialSheetP
   return (
     <BottomSheet open={open} onClose={onClose} kicker="Material library" title={isEditing ? `Edit ${pieceLabel.toLowerCase()}` : `Add a ${pieceLabel.toLowerCase()}`} footer={<Button size="lg" className="w-full" onClick={() => void save()} disabled={isSaving}>{isSaving ? <LoaderCircle size={18} className="animate-spin" /> : <Save size={18} />} {isEditing ? 'Save changes' : 'Save to library'}</Button>}>
       <div className="grid gap-5">
-        <label className="group relative grid min-h-44 cursor-pointer place-items-center overflow-hidden rounded-[1.6rem] border border-dashed border-line bg-white text-center">
-          {form.imageDataUrl ? <img src={form.imageDataUrl} alt="Material preview" className="absolute inset-0 h-full w-full object-cover" /> : <div className="grid justify-items-center gap-3 px-8"><div className="flex size-14 items-center justify-center rounded-full bg-paper text-ink"><Camera size={24} /></div><div><p className="font-bold">Add a photo of the {pieceLabel.toLowerCase()}</p><p className="mt-1 text-xs text-zinc-500">Take a photo or choose one from your files · Compressed to WebP under 150KB</p></div></div>}
-          <div className="absolute bottom-3 right-3 rounded-full bg-white/90 p-2 text-ink shadow-sm"><ImagePlus size={16} /></div>
-          <input type="file" accept="image/*" className="sr-only" onChange={(event) => void onFileChange(event)} />
-        </label>
+       <div className="group relative min-h-44 overflow-hidden rounded-[1.6rem] border border-dashed border-line bg-white text-center">
+  <label htmlFor="material-gallery-input" className="grid min-h-44 cursor-pointer place-items-center">
+    {form.imageDataUrl
+      ? <img src={form.imageDataUrl} alt="Material preview" className="absolute inset-0 h-full w-full object-cover" />
+      : <div className="grid justify-items-center gap-3 px-8">
+          <div className="size-14" />
+          <div>
+            <p className="font-bold">Add a photo of the {pieceLabel.toLowerCase()}</p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Take a photo or choose one from your files · Compressed to WebP under 150KB
+            </p>
+          </div>
+        </div>}
+    <div className="absolute bottom-3 right-3 rounded-full bg-white/90 p-2 text-ink shadow-sm">
+      <ImagePlus size={16} />
+    </div>
+  </label>
+
+  <button
+    type="button"
+    aria-label="Take a photo with the camera"
+    onClick={() => cameraInputRef.current?.click()}
+    className="absolute left-1/2 top-6 z-10 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-paper text-ink transition-colors hover:bg-zinc-100"
+  >
+    <Camera size={24} />
+  </button>
+
+  <input
+    id="material-gallery-input"
+    type="file"
+    accept="image/*"
+    className="sr-only"
+    onChange={(event) => void onFileChange(event)}
+  />
+  <input
+    ref={cameraInputRef}
+    type="file"
+    accept="image/*"
+    capture="environment"
+    className="sr-only"
+    onChange={(event) => void onFileChange(event)}
+  />
+</div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Material type"><Select value={form.materialType} onChange={(event) => update('materialType', event.target.value as MaterialType)}><option value="panel">Panel</option><option value="tile">Tile</option></Select></Field>
